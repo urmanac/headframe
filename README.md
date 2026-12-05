@@ -32,4 +32,8 @@ python3 -m pytest -q --rootdir blog --confcutdir blog blog/test_build.py
 python3 blog/build.py --out _site
 ```
 
+## License
+
+MIT. See [LICENSE](LICENSE).
+
 Headframe is a personal-time project, affiliated with nobody.
