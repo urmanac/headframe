@@ -1,0 +1,163 @@
+/* Headframe — steel, slate and Butte copper. Written for this site; no shared lineage. */
+:root {
+  --ground: #eef0f2;
+  --plate: #ffffff;
+  --ink: #16191d;
+  --muted: #5c6670;
+  --girder: #2b3138;
+  --rule: #d3d8de;
+  --copper: #b35a1f;
+  --copper-soft: #f4e3d6;
+  --code-bg: #f3f5f7;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #0f1215;
+    --plate: #171b20;
+    --ink: #e4e7ea;
+    --muted: #97a1ab;
+    --girder: #0a0c0e;
+    --rule: #2a3038;
+    --copper: #e08a4f;
+    --copper-soft: #2c2017;
+    --code-bg: #12161a;
+  }
+}
+
+* { box-sizing: border-box; }
+html { font-size: 106.25%; -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--sans);
+  line-height: 1.6;
+}
+
+/* The header is the crossbeam: a dark band with a copper sheave line under it. */
+header.site {
+  background: var(--girder);
+  border-bottom: 4px solid var(--copper);
+  padding: 0.9rem max(1.25rem, calc((100% - 46rem) / 2));
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+header.site .wordmark {
+  color: #f2f4f6;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none;
+  font-size: 1.05rem;
+}
+header.site nav a {
+  color: #c9d0d7;
+  text-decoration: none;
+  margin-left: 1.1rem;
+  font-size: 0.9rem;
+}
+header.site nav a:hover { color: var(--copper); }
+
+main, footer.site {
+  max-width: 46rem;
+  margin: 0 auto;
+  padding: 0 1.25rem;
+}
+main { padding-top: 2rem; padding-bottom: 3rem; }
+
+a { color: var(--copper); text-underline-offset: 0.18em; }
+a:hover { text-decoration-thickness: 2px; }
+
+.tagline {
+  color: var(--muted);
+  font-size: 1.05rem;
+  border-left: 4px solid var(--copper);
+  padding-left: 0.9rem;
+  margin: 0 0 2rem;
+}
+
+/* Index entries and posts sit on plates, like signage bolted to the frame. */
+article.entry, article.post {
+  background: var(--plate);
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 1.25rem;
+}
+article.entry h2 { margin: 0 0 0.25rem; font-size: 1.3rem; line-height: 1.3; }
+article.entry h2 a { color: var(--ink); text-decoration: none; }
+article.entry h2 a:hover { color: var(--copper); }
+article.entry p:last-child { margin-bottom: 0; }
+
+article.post h1 { font-size: 2rem; line-height: 1.2; margin: 0.25rem 0 0.5rem; letter-spacing: -0.01em; }
+article.post h2 {
+  font-size: 1.3rem;
+  margin: 2.2rem 0 0.6rem;
+  padding-bottom: 0.25rem;
+  border-bottom: 1px solid var(--rule);
+}
+article.post h3 { font-size: 1.08rem; margin: 1.6rem 0 0.4rem; }
+
+.byline {
+  color: var(--muted);
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin: 0 0 1rem;
+}
+
+dl.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+  margin: 0 0 1.5rem;
+  font-size: 0.85rem;
+}
+dl.meta dt { color: var(--muted); display: inline; }
+dl.meta dt::after { content: ":"; }
+dl.meta dd { display: inline; margin: 0 0 0 0.3rem; }
+
+code, pre { font-family: var(--mono); font-size: 0.86em; }
+:not(pre) > code {
+  background: var(--code-bg);
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  padding: 0.05em 0.3em;
+}
+pre, .code {
+  background: var(--code-bg);
+  border: 1px solid var(--rule);
+  border-left: 4px solid var(--girder);
+  border-radius: 3px;
+  overflow-x: auto;
+}
+pre { padding: 0.9rem 1rem; line-height: 1.45; }
+.code pre { border: 0; margin: 0; }
+
+blockquote {
+  margin: 1.25rem 0;
+  padding: 0.6rem 1rem;
+  background: var(--copper-soft);
+  border-left: 4px solid var(--copper);
+}
+blockquote p { margin: 0.3rem 0; }
+
+table { border-collapse: collapse; width: 100%; font-size: 0.92rem; margin: 1rem 0; display: block; overflow-x: auto; }
+th, td { border: 1px solid var(--rule); padding: 0.4rem 0.6rem; text-align: left; vertical-align: top; }
+th { background: var(--code-bg); }
+
+hr { border: 0; border-top: 1px solid var(--rule); margin: 2rem 0; }
+img { max-width: 100%; height: auto; }
+
+.source { font-size: 0.85rem; margin-top: 2rem; padding-top: 0.75rem; border-top: 1px dashed var(--rule); }
+
+footer.site {
+  color: var(--muted);
+  font-size: 0.85rem;
+  padding-bottom: 3rem;
+  border-top: 1px solid var(--rule);
+}
