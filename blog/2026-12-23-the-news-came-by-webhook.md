@@ -125,7 +125,7 @@ We replayed today's release on a copy of the repository. The new commit merges #
 
 Then we did it for real, on a test workload we keep for this. A pull request proposed podinfo 7.1.0, opened by hand to stand in for Renovate. A person pressed Release in the dashboard at 02:36:14 UTC. Two seconds later GitHub showed [the pull request](https://github.com/urmanac/chudmax-mcp/pull/102) as merged, by that commit, and a second after that the cluster was starting the new version. Nobody had opened the pull request's page to merge it.
 
-This is on flux-retro's `main` and not in a numbered release yet.
+This is in flux-retro from [0.3.3](https://github.com/kingdonb/flux-retro/releases/tag/v0.3.3), released the same evening.
 
 The other side got a broom as well. When `main` already has what a review pull request proposes, a workflow closes it and names the commit. That covers the upgrades that arrive some third way.
 
@@ -163,9 +163,9 @@ We upgraded k3s and rebooted the same day. Before, the log had more than twenty-
 
 ## What is not finished
 
-- **One alert for everything we track.** The feed in this post is for the agent alone. A second `Alert` now covers every workload the dashboard tracks, chosen by label. It is on the cluster, and it has not yet had a release to report.
+- **The second feed picks its words by luck.** The feed in this post is for the agent alone. A second `Alert` now covers every workload the dashboard tracks, and flux-retro 0.3.3 was its first real release. Flux announced it at 02:49:13 UTC, and the agent's message went out 14 seconds later. But that row has two policies, one for the range it follows and one for the newest version of all, and both chose 0.3.3 at the same moment. Our script tells each version once and keeps whichever event comes first. The wrong one did, so the message said the version "may be outside the range this row follows". It was inside.
 
-TO DO before this is published: see the second alert carry a real release, and link the how-to post on the Mecris blog once it is live.
+TO DO before this is published: link the how-to post on the Mecris blog once it is live.
 
 ## Where to find it
 
