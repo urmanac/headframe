@@ -123,7 +123,7 @@ There is no trick in it, and no API call. A merge in Git is a commit with two pa
 
 We replayed today's release on a copy of the repository. The new commit merges #98 and leaves exactly the files that the real one did.
 
-Then we did it for real, on a test workload we keep for this. A pull request proposed podinfo 7.1.0, opened by hand to stand in for Renovate. A person pressed Release in the dashboard at 02:36:14 UTC. Two seconds later GitHub showed [the pull request](https://github.com/urmanac/chudmax-mcp/pull/102) as merged, by that commit, and a second after that the cluster was starting the new version. Nobody had opened the pull request's page to merge it.
+Then we did it for real, on a test workload we keep for this. A pull request proposed podinfo 7.1.0, opened by hand to stand in for Renovate. A person pressed Release in the dashboard at 02:36:14 UTC, by then December 24. Two seconds later GitHub showed [the pull request](https://github.com/urmanac/chudmax-mcp/pull/102) as merged, by that commit, and a second after that the cluster was starting the new version. Nobody merged it on GitHub.
 
 This is in flux-retro from [0.3.3](https://github.com/kingdonb/flux-retro/releases/tag/v0.3.3), released the same evening.
 
@@ -163,9 +163,11 @@ We upgraded k3s and rebooted the same day. Before, the log had more than twenty-
 
 ## What is not finished
 
-- **The second feed picks its words by luck.** The feed in this post is for the agent alone. A second `Alert` now covers every workload the dashboard tracks, and flux-retro 0.3.3 was its first real release. Flux announced it at 02:49:13 UTC, and the agent's message went out 14 seconds later. But that row has two policies, one for the range it follows and one for the newest version of all, and both chose 0.3.3 at the same moment. Our script tells each version once and keeps whichever event comes first. The wrong one did, so the message said the version "may be outside the range this row follows". It was inside.
+- **The second feed picks its words by luck.** The feed in this post is for the agent alone. A second `Alert` now covers every workload the dashboard tracks, and flux-retro 0.3.3 was its first real release. Flux announced it at 02:49:13 UTC on December 24, and the agent's message went out 14 seconds later. But that row has two policies, one for the range it follows and one for the newest version of all, and both chose 0.3.3 at the same moment. Our script tells each version once and keeps whichever event comes first. The wrong one did, so the message said the version "may be outside the range this row follows". It was inside.
 
-TO DO before this is published: link the how-to post on the Mecris blog once it is live.
+## Doing this yourself
+
+The how-to is on the Mecris blog: [Let Hermes Tell You](https://kingdonb.github.io/mecris/posts/2026-12-23-let-hermes-tell-you/). It goes from Flux's image controllers to a message on your phone, and stops early if a chat message from Flux itself is all you want. Nobody has followed it from scratch yet, so tell us where it is wrong.
 
 ## Where to find it
 
@@ -173,6 +175,7 @@ TO DO before this is published: link the how-to post on the Mecris blog once it 
 |---|---|
 | The lookout, the Provider and the Alert | [urmanac/chudmax-mcp, hermes-upstream.yaml](https://github.com/urmanac/chudmax-mcp/blob/main/k8s/clusters/chudmax/infrastructure/configs/image-automation/hermes-upstream.yaml) |
 | The webhook's Service and NetworkPolicy | [urmanac/chudmax-mcp, webhook.yaml](https://github.com/urmanac/chudmax-mcp/blob/main/k8s/clusters/chudmax/apps/hermes/webhook.yaml) |
+| How to set this up | [Let Hermes Tell You](https://kingdonb.github.io/mecris/posts/2026-12-23-let-hermes-tell-you/) |
 | The agent's scripts and prompts | [urmanac/chudmax-mcp, tools/hermes](https://github.com/urmanac/chudmax-mcp/tree/main/tools/hermes) |
 | The change that added the webhook | [urmanac/chudmax-mcp#88](https://github.com/urmanac/chudmax-mcp/pull/88) |
 | The fence for date-style tags | [urmanac/chudmax-mcp#89](https://github.com/urmanac/chudmax-mcp/pull/89) |
