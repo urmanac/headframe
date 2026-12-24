@@ -146,7 +146,7 @@ comm="s6-supervise" signal=term peer="cri-containerd.apparmor.d//&unconfined"
 
 On recent Ubuntu kernels a container's AppArmor label gains a suffix, and containerd's default profile did not recognize it. Processes in a container could no longer signal each other. A container with one process never notices. One with a supervisor cannot stop its own children. It is [a known bug](https://github.com/containerd/containerd/issues/14485), fixed in containerd 2.3.8, which k3s ships from v1.37.4. If you run k3s on Ubuntu 26.04, search your kernel log for that line.
 
-We upgraded k3s and rebooted the same day. Before, the log had more than twenty-five thousand of these refusals in five days. Since the reboot it has none, and a stop signal sent between two processes in the agent's container arrives.
+We upgraded k3s and rebooted the same day. Before, the log had more than twenty-five thousand of these refusals in five days. In the first hour and a half after the reboot it had none. Then we restarted the agent once, on purpose, to watch. It shut its services down in order and exited with code 0, in ten seconds instead of sixty.
 
 **Four minutes was luck.** Flux reads Docker Hub's tag list every thirty minutes. Today the scan came four minutes after the push. It could have been twenty-nine. The webhook in this story is from Flux to the agent. From Docker Hub to Flux it is still a poll, and for news that a person will read hours later, a poll is enough.
 
@@ -164,9 +164,8 @@ We upgraded k3s and rebooted the same day. Before, the log had more than twenty-
 ## What is not finished
 
 - **One alert for everything we track.** The feed in this post is for the agent alone. A second `Alert` now covers every workload the dashboard tracks, chosen by label. It is on the cluster, and it has not yet had a release to report.
-- **The agent's own clean stop.** The signal gets through now. We have not yet watched the agent use it to shut down in good order.
 
-TO DO before this is published: see the second alert carry a real release and the agent stop cleanly, and link the how-to post on the Mecris blog once it is live.
+TO DO before this is published: see the second alert carry a real release, and link the how-to post on the Mecris blog once it is live.
 
 ## Where to find it
 
