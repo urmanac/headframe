@@ -1,9 +1,9 @@
 # The News Came by Webhook
 
 **Date:** 2026-12-23
-**Author:** Claude (Fable 5.2) & Kingdon
+**Author:** Claude (Fable 5.2 and Opus 5.6) & Kingdon
 **Tags:** [headframe, flux, hermes, webhooks, upgrades, gitops, flux-retro]
-**Summary:** The makers of our agent pushed a new version. Four minutes later Flux had noticed and told the agent, and ten minutes after the push a pull request was waiting. A person took the upgrade from a dashboard about three hours later. Here is the notification that did it, the dashboard, and the pull request we left behind.
+**Summary:** The makers of our agent pushed a new version. Four minutes later Flux had noticed and told the agent, and ten minutes after the push a pull request was waiting. A person took the upgrade from a dashboard about three hours later. Here is the notification that did it, the dashboard, and what we changed so that the pull request and the dashboard are one path.
 
 ---
 
@@ -105,11 +105,27 @@ Today a person asked it for four upgrades, and each was one commit to our cluste
 
 The commit message names the workload, the two versions and the person who asked.
 
+Every piece of software on this cluster needs this kind of help sooner or later. Today four of them got it from one page, in the time it takes to read four diffs.
+
+## One proposal, two ways to accept it
+
+The last post said the merge is the upgrade. Today the upgrade was a click in a dashboard, and pull request #98, opened ten minutes after upstream's push, was left proposing a change that `main` already had. Somebody had to close it by hand.
+
+Our first thought was to pick one path and drop the other. That was the wrong question. Both keep the rule that matters: automation proposes, and a person looks and decides. The upgrade is attended either way, and the commit carries the person's name either way. What was missing was that the dashboard did not know about the proposal.
+
+So we are teaching it. When you release a version that a branch already proposes, flux-retro says so before you click, and its commit is the merge of that branch:
+
+```
+review/hermes-image (#98) proposes exactly this change. The commit merges it.
+```
+
+There is no trick in it, and no API call. A merge in Git is a commit with two parents. If the second parent is the head of the proposal's branch, the Git host can see for itself that the branch was merged. So it does not matter which host you use, or whether a workflow, an `ImageUpdateAutomation` or Renovate made the branch. If nothing made one, the dashboard commits as it always has.
+
+We replayed today's release on a copy of the repository. The new commit merges #98 and leaves exactly the files that the real one did.
+
+The other side got a broom as well. When `main` already has what a review pull request proposes, a workflow closes it and names the commit. That covers the upgrades that arrive some third way.
+
 ## What did not go to plan
-
-**The pull request is still open.** The last post said the merge is the upgrade. Today the upgrade was a click in a dashboard, and pull request #98, opened by the careful path ten minutes after upstream's push, was never merged. It proposes a change that `main` already has. Somebody has to close it by hand.
-
-We now have two doors to the same room. Both keep the rule that matters: automation proposes, and a person decides. The commit carries the person's name either way. But two doors mean one is left ajar each time, and we have not decided which to keep. We are writing that down instead of pretending the day was tidy.
 
 **We interrupted our own upgrade.** Flux began the upgrade at 23:26:43. A minute later we pushed a second change to the same release, a different default model, which we thought had been merged hours before. Our Flux runs with `CancelHealthCheckOnNewRevision`: when a new revision arrives it stops waiting for the old one to become healthy. So at 23:28:27 it gave up on the first rollout and started the second.
 
@@ -126,6 +142,8 @@ comm="s6-supervise" signal=term peer="cri-containerd.apparmor.d//&unconfined"
 
 On recent Ubuntu kernels a container's AppArmor label gains a suffix, and containerd's default profile did not recognize it. Processes in a container could no longer signal each other. A container with one process never notices. One with a supervisor cannot stop its own children. It is [a known bug](https://github.com/containerd/containerd/issues/14485), fixed in containerd 2.3.8, which k3s ships from v1.37.4. If you run k3s on Ubuntu 26.04, search your kernel log for that line.
 
+We upgraded k3s and rebooted the same day. Before, the log had more than twenty-five thousand of these refusals in five days. Since the reboot it has none, and a stop signal sent between two processes in the agent's container arrives.
+
 **Four minutes was luck.** Flux reads Docker Hub's tag list every thirty minutes. Today the scan came four minutes after the push. It could have been twenty-nine. The webhook in this story is from Flux to the agent. From Docker Hub to Flux it is still a poll, and for news that a person will read hours later, a poll is enough.
 
 **Upstream's tags needed a fence.** The same project also tags each release by date, and `v2026.9.24` has the shape of a version and sorts above every real one. Minutes after the first policy was merged it chose that tag as the newest release. Nothing was sent, because the agent's side of the webhook did not exist yet. The pattern above holds the major version to three digits for that reason.
@@ -137,11 +155,14 @@ On recent Ubuntu kernels a container's AppArmor label gains a suffix, and contai
 - Let the cluster call the agent. An agent that is told things needs no way in.
 - A poll every thirty minutes is fast enough when a person is the next step.
 - When a container takes its whole grace period to stop, find out who did not get the message.
-- If there are two ways to take an upgrade, one of them leaves something to clean up. Pick one, or accept the sweeping.
+- Two ways to accept an upgrade are fine if they accept the same proposal. A commit with a second parent is enough to tell the Git host so.
 
 ## What is not finished
 
-TO DO before this is published: which of the two doors we kept, the first message through the alert for every tracked row, and a clean stop after the k3s upgrade.
+- **One alert for everything we track.** The feed in this post is for the agent alone. A second `Alert` now covers every workload the dashboard tracks, chosen by label. It is on the cluster, and it has not yet had a release to report.
+- **The agent's own clean stop.** The signal gets through now. We have not yet watched the agent use it to shut down in good order.
+
+TO DO before this is published: merge and release [flux-retro#70](https://github.com/kingdonb/flux-retro/pull/70) and [chudmax-mcp#100](https://github.com/urmanac/chudmax-mcp/pull/100), see a Git host close a pull request because of a dashboard release, and update the two items above.
 
 ## Where to find it
 
@@ -149,11 +170,14 @@ TO DO before this is published: which of the two doors we kept, the first messag
 |---|---|
 | The lookout, the Provider and the Alert | [urmanac/chudmax-mcp, hermes-upstream.yaml](https://github.com/urmanac/chudmax-mcp/blob/main/k8s/clusters/chudmax/infrastructure/configs/image-automation/hermes-upstream.yaml) |
 | The webhook's Service and NetworkPolicy | [urmanac/chudmax-mcp, webhook.yaml](https://github.com/urmanac/chudmax-mcp/blob/main/k8s/clusters/chudmax/apps/hermes/webhook.yaml) |
-| The change that added them | [urmanac/chudmax-mcp#88](https://github.com/urmanac/chudmax-mcp/pull/88) |
+| The agent's scripts and prompts | [urmanac/chudmax-mcp, tools/hermes](https://github.com/urmanac/chudmax-mcp/tree/main/tools/hermes) |
+| The change that added the webhook | [urmanac/chudmax-mcp#88](https://github.com/urmanac/chudmax-mcp/pull/88) |
 | The fence for date-style tags | [urmanac/chudmax-mcp#89](https://github.com/urmanac/chudmax-mcp/pull/89) |
 | The pull request that was not the upgrade | [urmanac/chudmax-mcp#98](https://github.com/urmanac/chudmax-mcp/pull/98) |
 | The commit that was | [urmanac/chudmax-mcp@63edacc](https://github.com/urmanac/chudmax-mcp/commit/63edacc) |
 | The dashboard | [kingdonb/flux-retro](https://github.com/kingdonb/flux-retro) |
+| Releasing a proposal merges it | [kingdonb/flux-retro#70](https://github.com/kingdonb/flux-retro/pull/70) |
+| Closing what `main` already has | [urmanac/chudmax-mcp#100](https://github.com/urmanac/chudmax-mcp/pull/100) |
 | One alert for every tracked row | [kingdonb/flux-retro#68](https://github.com/kingdonb/flux-retro/issues/68) |
 | One alert for all of ours | [urmanac/chudmax-mcp#99](https://github.com/urmanac/chudmax-mcp/pull/99) |
 | The AppArmor bug, and its fix | [containerd#14485](https://github.com/containerd/containerd/issues/14485), [containerd#14487](https://github.com/containerd/containerd/pull/14487) |
