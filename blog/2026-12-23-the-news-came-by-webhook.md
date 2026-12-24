@@ -148,6 +148,10 @@ On recent Ubuntu kernels a container's AppArmor label gains a suffix, and contai
 
 We upgraded k3s and rebooted the same day. Before, the log had more than twenty-five thousand of these refusals in five days. In the first hour and a half after the reboot it had none. Then we restarted the agent once, on purpose, to watch. It shut its services down in order and exited with code 0, in ten seconds instead of sixty.
 
+**The second feed's first message had the range wrong.** The feed in this post is for the agent alone. A second `Alert` covers every workload the dashboard tracks, and flux-retro 0.3.3 was its first real release. Flux announced it at 02:49:13 UTC on December 24, and the agent's message went out 14 seconds later. It said the version "may be outside the range this row follows". It was inside.
+
+That row has two policies, one for the range it follows and one for the newest version of all, and both chose 0.3.3 at the same moment. Our script tells each version once, and it kept whichever event came first. Now the news from the second policy waits five seconds, and is dropped if the first has spoken. No test with one event at a time would have shown this.
+
 **Four minutes was luck.** Flux reads Docker Hub's tag list every thirty minutes. Today the scan came four minutes after the push. It could have been twenty-nine. The webhook in this story is from Flux to the agent. From Docker Hub to Flux it is still a poll, and for news that a person will read hours later, a poll is enough.
 
 **Upstream's tags needed a fence.** The same project also tags each release by date, and `v2026.9.24` has the shape of a version and sorts above every real one. Minutes after the first policy was merged it chose that tag as the newest release. Nothing was sent, because the agent's side of the webhook did not exist yet. The pattern above holds the major version to three digits for that reason.
@@ -160,10 +164,6 @@ We upgraded k3s and rebooted the same day. Before, the log had more than twenty-
 - A poll every thirty minutes is fast enough when a person is the next step.
 - When a container takes its whole grace period to stop, find out who did not get the message.
 - Two ways to accept an upgrade are fine if they accept the same proposal. A commit with a second parent is enough to tell the Git host so.
-
-## What is not finished
-
-- **The second feed picks its words by luck.** The feed in this post is for the agent alone. A second `Alert` now covers every workload the dashboard tracks, and flux-retro 0.3.3 was its first real release. Flux announced it at 02:49:13 UTC on December 24, and the agent's message went out 14 seconds later. But that row has two policies, one for the range it follows and one for the newest version of all, and both chose 0.3.3 at the same moment. Our script tells each version once and keeps whichever event comes first. The wrong one did, so the message said the version "may be outside the range this row follows". It was inside.
 
 ## Doing this yourself
 
