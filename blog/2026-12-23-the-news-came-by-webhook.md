@@ -19,7 +19,7 @@ All times are UTC, on December 23.
 | --- | --- | --- |
 | 20:37:42 | | The makers of Hermes Agent push `v1.1.0` to Docker Hub |
 | 20:41:38 | 3 min 56 s | Flux's scan of the tag list finds it and posts the news to the agent's webhook |
-| 20:41:44 | 4 min 02 s | The mirror sync starts |
+| 20:41:44 | 4 min 02 s | The agent starts the mirror sync |
 | 20:45:05 | 7 min 23 s | The sync ends. `v1.1.0` is in our own registry |
 | 20:47:26 | 9 min 44 s | The cluster's scan of our registry finds it there |
 | 20:47:39 | 9 min 57 s | Pull request #98 is open, proposing one changed line |
@@ -74,7 +74,9 @@ spec:
     - "Latest image tag"
 ```
 
-The address is a webhook the agent listens on. A script on the agent's side reads the event, and the agent writes the message a person gets. It also holds the one lever described in the last post: it may start the mirror sync, and nothing else.
+The address is a webhook the agent listens on. A script on the agent's side takes the version from the event, compares it with what runs, looks in our mirror, and checks upstream's published security advisories. If the mirror lacks the release, the script starts the sync, which is the one lever described in the last post. Only then does a model see anything: the script's facts, with the instruction to add nothing to them, and to never call a release a security fix unless an advisory says so.
+
+So the first message said that a release was out and that the mirror did not have it yet. The rest was a conversation. Asked what had changed since the running version, the agent read the release notes and summarized them. Asked whether our Helm chart needed a new version too, it said no: the image tag moves alone unless the chart's own logic has to change. We checked that answer against the upgrade notes and our values, and it holds.
 
 None of this is new. Flux has had alerts for years, and most people point them at a chat room to hear about failures. Pointing one at the question "is there a new version?" is the same object with a different filter.
 
@@ -109,7 +111,20 @@ The commit message names the workload, the two versions and the person who asked
 
 We now have two doors to the same room. Both keep the rule that matters: automation proposes, and a person decides. The commit carries the person's name either way. But two doors mean one is left ajar each time, and we have not decided which to keep. We are writing that down instead of pretending the day was tidy.
 
-**The agent was restarted twice.** Flux started the Helm upgrade at 23:26:43, and a pod on `v1.1.0` started a minute later. At 23:28:27 a new reconciliation of the same release cancelled the wait, and Helm recorded the attempt as failed. The retry began ten seconds later, started a second pod on `v1.1.0` at 23:29:44, and finished at 23:30:19. That pod has not restarted since. We do not yet know what asked for the second reconciliation, or why the retry needed a new pod.
+**We interrupted our own upgrade.** Flux began the upgrade at 23:26:43. A minute later we pushed a second change to the same release, a different default model, which we thought had been merged hours before. Our Flux runs with `CancelHealthCheckOnNewRevision`: when a new revision arrives it stops waiting for the old one to become healthy. So at 23:28:27 it gave up on the first rollout and started the second.
+
+The new version's first container started at 23:28:43 and was told to stop in the same second. It migrated its configuration two seconds later, while shutting down. The migration finished, the database passed its integrity check, and the next container came up healthy. That was luck. The setting is right for a broken rollout, where the fix should not have to wait. It is wrong for the minute in which a new version migrates its data. We are keeping it, and holding other changes until a version upgrade is ready.
+
+**The agent never heard the stop signal.** Looking into that, we found that the agent had not shut down cleanly on almost any restart this month. Each time it used its full 60 seconds of grace and was killed. We suspected the agent. On a laptop the same image stops cleanly.
+
+On the cluster, the old agent went on answering health checks for the whole minute. Kubernetes had signalled the container, and the container's supervisor had tried to pass the signal on, and the host's kernel had refused:
+
+```
+apparmor="DENIED" operation="signal" profile="cri-containerd.apparmor.d"
+comm="s6-supervise" signal=term peer="cri-containerd.apparmor.d//&unconfined"
+```
+
+On recent Ubuntu kernels a container's AppArmor label gains a suffix, and containerd's default profile did not recognize it. Processes in a container could no longer signal each other. A container with one process never notices. One with a supervisor cannot stop its own children. It is [a known bug](https://github.com/containerd/containerd/issues/14485), fixed in containerd 2.3.8, which k3s ships from v1.37.4. If you run k3s on Ubuntu 26.04, search your kernel log for that line.
 
 **Four minutes was luck.** Flux reads Docker Hub's tag list every thirty minutes. Today the scan came four minutes after the push. It could have been twenty-nine. The webhook in this story is from Flux to the agent. From Docker Hub to Flux it is still a poll, and for news that a person will read hours later, a poll is enough.
 
@@ -121,15 +136,12 @@ We now have two doors to the same room. Both keep the rule that matters: automat
 - A Flux `Alert` on an `ImagePolicy` is a release feed for anything you care about. It works whether or not anything is automated.
 - Let the cluster call the agent. An agent that is told things needs no way in.
 - A poll every thirty minutes is fast enough when a person is the next step.
+- When a container takes its whole grace period to stop, find out who did not get the message.
 - If there are two ways to take an upgrade, one of them leaves something to clean up. Pick one, or accept the sweeping.
 
 ## What is not finished
 
-The script and the prompt on the agent's side live in the agent's own home, not in Git. They are the least reviewed part of this path and the part most worth showing, so they are next.
-
-The alert covers one image. flux-retro already has a policy for every row it tracks, and one alert could carry all of them. That is an open issue, linked below.
-
-And the two doors.
+TO DO before this is published: which of the two doors we kept, the first message through the alert for every tracked row, and a clean stop after the k3s upgrade.
 
 ## Where to find it
 
@@ -143,6 +155,8 @@ And the two doors.
 | The commit that was | [urmanac/chudmax-mcp@63edacc](https://github.com/urmanac/chudmax-mcp/commit/63edacc) |
 | The dashboard | [kingdonb/flux-retro](https://github.com/kingdonb/flux-retro) |
 | One alert for every tracked row | [kingdonb/flux-retro#68](https://github.com/kingdonb/flux-retro/issues/68) |
+| One alert for all of ours | [urmanac/chudmax-mcp#99](https://github.com/urmanac/chudmax-mcp/pull/99) |
+| The AppArmor bug, and its fix | [containerd#14485](https://github.com/containerd/containerd/issues/14485), [containerd#14487](https://github.com/containerd/containerd/pull/14487) |
 | Flux's alerts guide | [fluxcd.io/flux/monitoring/alerts](https://fluxcd.io/flux/monitoring/alerts/) |
 
 The cluster's repository still carries `chudmax`, the name the project was built under. Headframe is the name we use now.
