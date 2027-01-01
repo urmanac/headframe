@@ -281,8 +281,8 @@ def build(out: Path, blog_dir: Path = BLOG_DIR, drafts: bool = False) -> list[Po
     posts = load_posts(blog_dir, drafts=drafts)
     if out.exists():
         shutil.rmtree(out)
-    (out / "assets").mkdir(parents=True)
-    shutil.copy(BLOG_DIR / "assets" / "style.css", out / "assets" / "style.css")
+    # Everything under assets/ goes out as it is: the stylesheet, and the pictures and pages a post links to.
+    shutil.copytree(BLOG_DIR / "assets", out / "assets")
     (out / "assets" / "code.css").write_text(code_css(), encoding="utf-8")
     (out / ".nojekyll").write_text("", encoding="utf-8")
     (out / "index.html").write_text(render_index(posts), encoding="utf-8")

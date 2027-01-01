@@ -106,6 +106,28 @@ def test_build_writes_index_posts_and_valid_feed(tmp_path):
     assert [e.find("a:title", ns).text for e in feed.findall("a:entry", ns)] == ["A Title With code", "Older <script>"]
 
 
+def test_every_asset_is_copied_and_a_post_keeps_its_tabs(tmp_path):
+    src, out = tmp_path / "src", tmp_path / "site"
+    src.mkdir()
+    tabs = (
+        '<div class="views">\n<input type="radio" name="v" id="v-1" checked>\n'
+        '<div class="tabs"><label for="v-1">One</label></div>\n'
+        '<div class="panels"><figure><img src="../../assets/x/one.svg" alt="One"></figure></div>\n</div>\n'
+    )
+    _write(src, "2026-11-13-tabs.md", "# Tabs\n\nBefore.\n\n" + tabs + "\nAfter.\n")
+
+    blog.build(out, blog_dir=src)
+
+    assets = blog.BLOG_DIR / "assets"
+    for path in assets.rglob("*"):
+        if path.is_file():
+            assert (out / "assets" / path.relative_to(assets)).exists(), path
+    page = (out / "posts" / "2026-11-13-tabs" / "index.html").read_text()
+    assert '<input type="radio" name="v" id="v-1" checked>' in page
+    assert '<label for="v-1">One</label>' in page and 'src="../../assets/x/one.svg"' in page
+    assert "<script" not in page
+
+
 def test_repository_posts_all_parse():
     posts = blog.load_posts(drafts=True)
     assert len(posts) >= 1

@@ -153,6 +153,57 @@ th { background: var(--code-bg); }
 hr { border: 0; border-top: 1px solid var(--rule); margin: 2rem 0; }
 img { max-width: 100%; height: auto; }
 
+/* A set of pictures with tabs, and no script: one radio button per view. A post writes
+   <div class="views"> <input type="radio" name="x" id="x-1" checked> ... one input per view,
+   then <div class="tabs"> one <label for="x-1"> per view </div>,
+   then <div class="panels"> one <figure> per view </div> </div>.  Up to eight views.
+   The picture is wider than the text, because a diagram needs the room. The tabs and the
+   caption keep to the text's own edges. */
+.views { position: relative; margin: 1.75rem 0; }
+.views > input { position: absolute; opacity: 0; pointer-events: none; }
+.views .tabs { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.6rem; }
+.views .tabs label {
+  border: 1px solid var(--rule); border-radius: 999px; padding: 0.25rem 0.8rem;
+  font-size: 0.88rem; background: var(--plate); cursor: pointer; user-select: none;
+}
+.views .tabs label:hover { border-color: var(--copper); }
+.views .panels > figure { display: none; margin: 0; }
+/* Only the picture leaves the column of text. The tabs and the caption stay in it. */
+.views .panels img {
+  display: block; width: min(68.75rem, 96vw); max-width: none;
+  position: relative; left: 50%; transform: translateX(-50%);
+  border: 1px solid var(--rule); border-radius: 10px;
+}
+.views .panels figcaption { color: var(--muted); font-size: 0.9rem; margin: 0.5rem 0 0; }
+.views > input:nth-of-type(1):checked ~ .panels > figure:nth-of-type(1),
+.views > input:nth-of-type(2):checked ~ .panels > figure:nth-of-type(2),
+.views > input:nth-of-type(3):checked ~ .panels > figure:nth-of-type(3),
+.views > input:nth-of-type(4):checked ~ .panels > figure:nth-of-type(4),
+.views > input:nth-of-type(5):checked ~ .panels > figure:nth-of-type(5),
+.views > input:nth-of-type(6):checked ~ .panels > figure:nth-of-type(6),
+.views > input:nth-of-type(7):checked ~ .panels > figure:nth-of-type(7),
+.views > input:nth-of-type(8):checked ~ .panels > figure:nth-of-type(8) { display: block; }
+.views > input:nth-of-type(1):checked ~ .tabs > label:nth-of-type(1),
+.views > input:nth-of-type(2):checked ~ .tabs > label:nth-of-type(2),
+.views > input:nth-of-type(3):checked ~ .tabs > label:nth-of-type(3),
+.views > input:nth-of-type(4):checked ~ .tabs > label:nth-of-type(4),
+.views > input:nth-of-type(5):checked ~ .tabs > label:nth-of-type(5),
+.views > input:nth-of-type(6):checked ~ .tabs > label:nth-of-type(6),
+.views > input:nth-of-type(7):checked ~ .tabs > label:nth-of-type(7),
+.views > input:nth-of-type(8):checked ~ .tabs > label:nth-of-type(8) {
+  background: var(--ink); color: var(--plate); border-color: var(--ink);
+}
+.views > input:nth-of-type(1):focus-visible ~ .tabs > label:nth-of-type(1),
+.views > input:nth-of-type(2):focus-visible ~ .tabs > label:nth-of-type(2),
+.views > input:nth-of-type(3):focus-visible ~ .tabs > label:nth-of-type(3),
+.views > input:nth-of-type(4):focus-visible ~ .tabs > label:nth-of-type(4),
+.views > input:nth-of-type(5):focus-visible ~ .tabs > label:nth-of-type(5),
+.views > input:nth-of-type(6):focus-visible ~ .tabs > label:nth-of-type(6),
+.views > input:nth-of-type(7):focus-visible ~ .tabs > label:nth-of-type(7),
+.views > input:nth-of-type(8):focus-visible ~ .tabs > label:nth-of-type(8) {
+  outline: 2px solid var(--copper); outline-offset: 2px;
+}
+
 .source { font-size: 0.85rem; margin-top: 2rem; padding-top: 0.75rem; border-top: 1px dashed var(--rule); }
 
 footer.site {
